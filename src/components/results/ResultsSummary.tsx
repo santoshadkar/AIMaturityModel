@@ -3,6 +3,7 @@ import type { ScoringResult } from "@/lib/scoring";
 
 interface ResultsSummaryProps {
   result: ScoringResult;
+  showUnsavedNotice?: boolean;
 }
 
 function levelColor(level: number) {
@@ -11,7 +12,7 @@ function levelColor(level: number) {
   return "bg-emerald-500";
 }
 
-export function ResultsSummary({ result }: ResultsSummaryProps) {
+export function ResultsSummary({ result, showUnsavedNotice = true }: ResultsSummaryProps) {
   const gapDimensions = result.dimensionScores.filter((d) => d.isGap);
   const strengths = [...result.dimensionScores].sort((a, b) => b.score - a.score).slice(0, 2);
 
@@ -82,10 +83,11 @@ export function ResultsSummary({ result }: ResultsSummaryProps) {
         </div>
       </div>
 
-      <p className="text-center text-xs text-slate-400">
-        This preview is not yet saved. Sign-in and persistence, a radar chart, and tailored recommendations
-        arrive in later phases.
-      </p>
+      {showUnsavedNotice && (
+        <p className="text-center text-xs text-slate-400">
+          This preview is not yet saved. A radar chart and tailored recommendations arrive in later phases.
+        </p>
+      )}
     </div>
   );
 }

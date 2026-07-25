@@ -2,17 +2,24 @@
 
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { DIMENSIONS } from "@/config/maturity-model";
 import { answersSchema, type AnswersFormValues } from "@/lib/validation";
 import { computeScores, type ScoringResult } from "@/lib/scoring";
+import { saveAssessment } from "@/lib/actions/save-assessment";
 import { ProgressBar } from "./ProgressBar";
 import { QuestionBlock } from "./QuestionBlock";
 import { ResultsSummary } from "../results/ResultsSummary";
 
 export function AssessmentWizard() {
+  const { status } = useSession();
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<ScoringResult | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const {
     register,
@@ -39,6 +46,20 @@ export function AssessmentWizard() {
 
     if (isLastDimension) {
       const values = answersSchema.parse(getValues());
+
+      if (status === "authenticated") {
+        setIsSaving(true);
+        setSaveError(null);
+        try {
+          const id = await saveAssessment(values);
+          router.push(`/assessment/${id}`);
+          return;
+        } catch {
+          setSaveError("Couldn't save your assessment. Showing your results below instead.");
+          setIsSaving(false);
+        }
+      }
+
       setResult(computeScores(values));
     } else {
       setStep((s) => s + 1);
@@ -60,6 +81,15 @@ export function AssessmentWizard() {
   if (result) {
     return (
       <div className="flex flex-col gap-6">
+        {status !== "authenticated" && (
+          <p className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-center text-sm text-indigo-800">
+            This result isn&apos;t saved.{" "}
+            <a href="/signup" className="font-semibold underline">
+              Create an account
+            </a>{" "}
+            to save assessments and track maturity over time.
+          </p>
+        )}
         <ResultsSummary result={result} />
         <button
           type="button"
@@ -93,11 +123,13 @@ export function AssessmentWizard() {
         ))}
       </div>
 
+      {saveError && <p className="text-center text-sm text-red-600">{saveError}</p>}
+
       <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={handleBack}
-          disabled={step === 0}
+          disabled={step === 0 || isSaving}
           className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 disabled:opacity-0"
         >
           Back
@@ -105,9 +137,10 @@ export function AssessmentWizard() {
         <button
           type="button"
           onClick={handleNext}
-          className="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+          disabled={isSaving}
+          className="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:opacity-60"
         >
-          {isLastDimension ? "See my results" : "Next"}
+          {isSaving ? "Saving..." : isLastDimension ? "See my results" : "Next"}
         </button>
       </div>
     </div>
