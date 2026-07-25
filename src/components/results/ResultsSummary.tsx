@@ -19,7 +19,7 @@ export function ResultsSummary({ result, showUnsavedNotice = true }: ResultsSumm
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm print:break-inside-avoid print:shadow-none">
         <p className="text-sm font-medium uppercase tracking-wide text-slate-500">Overall AI Maturity</p>
         <p className="mt-2 text-5xl font-bold text-slate-900">{result.overallScore.toFixed(1)}</p>
         <p className="text-sm text-slate-500">out of 5.0</p>
@@ -28,12 +28,12 @@ export function ResultsSummary({ result, showUnsavedNotice = true }: ResultsSumm
         </span>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm print:break-inside-avoid print:shadow-none">
         <h3 className="mb-2 text-base font-semibold text-slate-900">Maturity Across Dimensions</h3>
         <MaturityRadarChart dimensionScores={result.dimensionScores} />
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm print:break-inside-avoid print:shadow-none">
         <h3 className="mb-3 text-base font-semibold text-slate-900">Summary</h3>
         <div className="flex flex-col gap-3 text-sm leading-relaxed text-slate-600">
           {narrative.map((paragraph, i) => (
@@ -42,7 +42,7 @@ export function ResultsSummary({ result, showUnsavedNotice = true }: ResultsSumm
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm print:break-inside-avoid print:shadow-none">
         <h3 className="mb-4 text-base font-semibold text-slate-900">Maturity by Dimension</h3>
         <div className="flex flex-col gap-4">
           {result.dimensionScores.map((d) => (

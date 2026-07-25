@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { updateRecommendationContent } from "@/lib/actions/recommendations";
 import type { RoadmapContent, RoadmapItem } from "@/lib/recommendations/types";
+import { RoadmapReadOnly } from "./RoadmapReadOnly";
 
 interface RoadmapCardProps {
   recommendationId: string;
@@ -73,11 +74,11 @@ export function RoadmapCard({ recommendationId, initialContent }: RoadmapCardPro
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        {HORIZONS.map(({ key, label }) => (
-          <div key={key}>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-indigo-600">{label}</p>
-            {isEditing ? (
+      {isEditing ? (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {HORIZONS.map(({ key, label }) => (
+            <div key={key}>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-indigo-600">{label}</p>
               <div className="flex flex-col gap-3">
                 {draft[key].map((item, i) => (
                   <div key={i} className="rounded-lg border border-slate-200 p-2">
@@ -111,19 +112,12 @@ export function RoadmapCard({ recommendationId, initialContent }: RoadmapCardPro
                   + Add item
                 </button>
               </div>
-            ) : (
-              <ul className="flex flex-col gap-3">
-                {content[key].map((item, i) => (
-                  <li key={i} className="rounded-lg bg-slate-50 p-3">
-                    <p className="text-sm font-medium text-slate-900">{item.title}</p>
-                    <p className="mt-0.5 text-xs text-slate-600">{item.description}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-      </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <RoadmapReadOnly content={content} />
+      )}
 
       {isEditing && (
         <div className="mt-4 flex justify-end gap-2">

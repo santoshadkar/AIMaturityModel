@@ -4,6 +4,7 @@ import { useState } from "react";
 import { updateRecommendationContent } from "@/lib/actions/recommendations";
 import type { FieldSpec } from "@/lib/recommendations/field-specs";
 import type { RecommendationTypeKey } from "@/lib/recommendations/types";
+import { RecommendationFieldsReadOnly } from "./RecommendationFieldsReadOnly";
 
 interface EditableFieldCardProps {
   recommendationId: string;
@@ -100,25 +101,7 @@ export function EditableFieldCard({ recommendationId, type, title, fields, initi
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
-          {fields.map((field) => {
-            const value = content[field.key];
-            return (
-              <div key={field.key}>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{field.label}</p>
-                {field.kind === "list" && Array.isArray(value) ? (
-                  <ul className="mt-1 list-disc pl-5 text-sm text-slate-700">
-                    {value.map((item, i) => (
-                      <li key={i}>{String(item)}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-1 text-sm text-slate-700">{String(value ?? "")}</p>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <RecommendationFieldsReadOnly fields={fields} content={content} />
       )}
     </div>
   );

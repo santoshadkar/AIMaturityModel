@@ -30,7 +30,7 @@ export function MaturityRadarChart({ dimensionScores }: MaturityRadarChartProps)
   }));
 
   return (
-    <div className="h-80 w-full sm:h-96">
+    <div className="h-80 w-full sm:h-96 print:h-64">
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={data} outerRadius="70%">
           <PolarGrid stroke="#e2e8f0" />
