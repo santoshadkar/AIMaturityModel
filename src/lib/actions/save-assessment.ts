@@ -1,9 +1,12 @@
 "use server";
 
+import type { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { computeScores } from "@/lib/scoring";
 import { answersSchema } from "@/lib/validation";
+import { generateRecommendations } from "@/lib/recommendations/generate";
+import { RECOMMENDATION_ORDER } from "@/lib/recommendations/types";
 
 export async function saveAssessment(rawAnswers: Record<string, number>): Promise<string> {
   const session = await auth();
@@ -13,6 +16,7 @@ export async function saveAssessment(rawAnswers: Record<string, number>): Promis
 
   const answers = answersSchema.parse(rawAnswers);
   const result = computeScores(answers);
+  const recommendations = generateRecommendations(result);
 
   const assessment = await prisma.assessment.create({
     data: {
@@ -27,6 +31,12 @@ export async function saveAssessment(rawAnswers: Record<string, number>): Promis
           dimensionKey: questionKey.replace(/_q\d+$/, ""),
           questionKey,
           score,
+        })),
+      },
+      recommendations: {
+        create: RECOMMENDATION_ORDER.map((type) => ({
+          type,
+          content: recommendations[type] as unknown as Prisma.InputJsonValue,
         })),
       },
     },

@@ -32,7 +32,7 @@ export default async function AssessmentResultsPage({ params }: { params: Promis
       <Link href="/dashboard" className="text-sm font-medium text-indigo-600 hover:text-indigo-800">
         &larr; Back to dashboard
       </Link>
-      <div className="mt-4 mb-6">
+      <div className="mt-4 mb-6 flex items-center justify-between gap-4">
         <h1 className="text-xl font-semibold text-slate-900">
           Assessment from{" "}
           {assessment.completedAt?.toLocaleDateString(undefined, {
@@ -41,6 +41,12 @@ export default async function AssessmentResultsPage({ params }: { params: Promis
             day: "numeric",
           })}
         </h1>
+        <Link
+          href={`/assessment/${id}/recommendations`}
+          className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+        >
+          View Recommendations
+        </Link>
       </div>
       <ResultsSummary result={result} showUnsavedNotice={false} />
     </div>
