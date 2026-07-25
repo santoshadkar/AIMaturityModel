@@ -1,5 +1,7 @@
 import { LEVEL_LABELS } from "@/config/maturity-model";
 import type { ScoringResult } from "@/lib/scoring";
+import { generateNarrative } from "@/lib/narrative";
+import { MaturityRadarChart } from "./MaturityRadarChart";
 
 interface ResultsSummaryProps {
   result: ScoringResult;
@@ -13,8 +15,7 @@ function levelColor(level: number) {
 }
 
 export function ResultsSummary({ result, showUnsavedNotice = true }: ResultsSummaryProps) {
-  const gapDimensions = result.dimensionScores.filter((d) => d.isGap);
-  const strengths = [...result.dimensionScores].sort((a, b) => b.score - a.score).slice(0, 2);
+  const narrative = generateNarrative(result);
 
   return (
     <div className="flex flex-col gap-6">
@@ -25,6 +26,20 @@ export function ResultsSummary({ result, showUnsavedNotice = true }: ResultsSumm
         <span className="mt-4 inline-block rounded-full bg-indigo-100 px-4 py-1 text-sm font-semibold text-indigo-700">
           Level {result.overallLevel} — {LEVEL_LABELS[result.overallLevel]}
         </span>
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 className="mb-2 text-base font-semibold text-slate-900">Maturity Across Dimensions</h3>
+        <MaturityRadarChart dimensionScores={result.dimensionScores} />
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 className="mb-3 text-base font-semibold text-slate-900">Summary</h3>
+        <div className="flex flex-col gap-3 text-sm leading-relaxed text-slate-600">
+          {narrative.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+        </div>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -56,36 +71,9 @@ export function ResultsSummary({ result, showUnsavedNotice = true }: ResultsSumm
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h3 className="mb-2 text-sm font-semibold text-emerald-700">Strengths</h3>
-          <ul className="flex flex-col gap-1 text-sm text-slate-600">
-            {strengths.map((d) => (
-              <li key={d.key}>
-                {d.name} — {LEVEL_LABELS[d.level]} ({d.score.toFixed(1)})
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h3 className="mb-2 text-sm font-semibold text-red-700">Priority Gaps</h3>
-          {gapDimensions.length === 0 ? (
-            <p className="text-sm text-slate-500">No significant gaps — dimensions are broadly balanced.</p>
-          ) : (
-            <ul className="flex flex-col gap-1 text-sm text-slate-600">
-              {gapDimensions.map((d) => (
-                <li key={d.key}>
-                  {d.name} — {LEVEL_LABELS[d.level]} ({d.score.toFixed(1)})
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-
       {showUnsavedNotice && (
         <p className="text-center text-xs text-slate-400">
-          This preview is not yet saved. A radar chart and tailored recommendations arrive in later phases.
+          This preview is not yet saved. Tailored recommendations arrive in a later phase.
         </p>
       )}
     </div>
